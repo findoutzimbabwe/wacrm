@@ -4,7 +4,6 @@ import { OwnerLockedError, ownerLockedResponse, requireUnlockedOwner } from '@/l
 import { serviceClient } from '@/lib/supabase/service'
 import {
   listWabaPhoneNumbers,
-  registerPhoneNumber,
   subscribeWabaToApp,
   verifyPhoneNumber,
 } from '@/lib/whatsapp/meta-api'
@@ -13,7 +12,6 @@ import { decrypt, encrypt } from '@/lib/whatsapp/encryption'
 import {
   EmbeddedSignupError,
   exchangeCodeForToken,
-  randomPin,
   randomVerifyToken,
   tokenExpiry,
 } from '@/lib/whatsapp/embedded-signup'
@@ -127,20 +125,30 @@ export async function POST(request: Request) {
       )
     }
 
+    // Safety: this owner flow exists to connect the WhatsApp Business app
+    // number WITHOUT taking it off the phone. If Meta did not report the
+    // coexistence event, ask Meta directly whether the number is still on
+    // the Business app. If it is not, stop here: never register or store a
+    // number from this flow, because /register removes it from the phone.
+    let isCoexistence = coexistence
+    if (!isCoexistence) {
+      isCoexistence = await isOnBusinessApp(phoneNumberId, accessToken)
+    }
+    if (!isCoexistence) {
+      return NextResponse.json(
+        {
+          error:
+            'Meta did not connect this number through the WhatsApp Business app (coexistence). Nothing was saved and the number was not registered, so it still works on your phone. Please try again and choose "Connect your existing WhatsApp Business app".',
+          coexistence: false,
+        },
+        { status: 409 },
+      )
+    }
+
     await subscribeWabaToApp({ wabaId, accessToken })
 
-    let registeredAt: string | null = new Date().toISOString()
-    let registrationError: string | null = null
-    if (!coexistence) {
-      // Brand-new Cloud API number: it needs /register with a 2FA PIN.
-      try {
-        await registerPhoneNumber({ phoneNumberId, accessToken, pin: randomPin() })
-      } catch (err) {
-        registeredAt = null
-        registrationError = err instanceof Error ? err.message : 'Registration failed'
-        console.error('[owner/whatsapp-signup] register failed:', registrationError)
-      }
-    }
+    const registeredAt: string | null = new Date().toISOString()
+    const registrationError: string | null = null
 
     const expiresAt = await tokenExpiry(accessToken)
 
@@ -174,7 +182,7 @@ export async function POST(request: Request) {
       registered_at: registeredAt,
       subscribed_apps_at: new Date().toISOString(),
       last_registration_error: registrationError,
-      onboarding_method: coexistence ? 'coexistence' : 'embedded_signup',
+      onboarding_method: 'coexistence',
       token_expires_at: expiresAt ? expiresAt.toISOString() : null,
       updated_at: new Date().toISOString(),
     }
@@ -186,7 +194,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       success: !registrationError,
-      coexistence,
+      coexistence: isCoexistence,
       phone_info: phoneInfo,
       registration_error: registrationError,
       token_expires_at: row.token_expires_at,
@@ -203,5 +211,19 @@ export async function POST(request: Request) {
     const message = err instanceof Error ? err.message : 'Unknown error'
     console.error('[owner/whatsapp-signup] POST failed:', err)
     return NextResponse.json({ error: `Could not finish connecting: ${message}` }, { status: 500 })
+  }
+}
+
+/** Ask Meta whether a Cloud API number is also live in the WhatsApp Business app. */
+async function isOnBusinessApp(phoneNumberId: string, accessToken: string): Promise<boolean> {
+  try {
+    const res = await fetch(
+      `https://graph.facebook.com/v21.0/${encodeURIComponent(phoneNumberId)}?fields=is_on_biz_app,platform_type`,
+      { headers: { Authorization: `Bearer ${accessToken}` } },
+    )
+    const json = await res.json().catch(() => ({}))
+    return res.ok && json?.is_on_biz_app === true
+  } catch {
+    return false
   }
 }
