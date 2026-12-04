@@ -448,6 +448,11 @@ export async function POST(request: Request) {
         // UI surfaces a separate "Not registered" banner with a path to
         // add a PIN later for users who do need inbound webhook routing.
         registrationSkipped = true
+      } else if (await isOnBusinessApp(phone_number_id, access_token)) {
+        // Coexistence number: it also lives in the WhatsApp Business app
+        // on the owner's phone. /register would take it away from the
+        // phone, so never call it; Meta already routes its webhooks.
+        registrationSkipped = true
       } else {
         try {
           await registerPhoneNumber({
@@ -610,5 +615,19 @@ export async function DELETE() {
     }
     console.error('Error in WhatsApp config DELETE:', error)
     return NextResponse.json({ error: t('common.internalServerError') }, { status: 500 })
+  }
+}
+
+/** True when Meta reports this Cloud API number is also live in the WhatsApp Business app (coexistence). */
+async function isOnBusinessApp(phoneNumberId: string, accessToken: string): Promise<boolean> {
+  try {
+    const res = await fetch(
+      `https://graph.facebook.com/v21.0/${encodeURIComponent(phoneNumberId)}?fields=is_on_biz_app`,
+      { headers: { Authorization: `Bearer ${accessToken}` } },
+    )
+    const json = await res.json().catch(() => ({}))
+    return res.ok && json?.is_on_biz_app === true
+  } catch {
+    return false
   }
 }
