@@ -352,7 +352,8 @@
       "markAllReplied": "Marcar {count} como respondidas",
       "markAllRepliedConfirm": "Marcar {count} conversas como respondidas? Use para conversas que você já respondeu no telefone. As mensagens não mudam.",
       "markedReplied": "{count} conversas marcadas como respondidas.",
-      "markRepliedFailed": "Não foi possível marcar as conversas como respondidas."
+      "markRepliedFailed": "Não foi possível marcar as conversas como respondidas.",
+      "noTagsYet": "Ainda não há etiquetas. Adicione uma num contato (✏️ ou + ao lado de Etiquetas)."
     },
     "messageThread": {
       "backToConversations": "Voltar às conversas",

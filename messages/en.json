@@ -352,7 +352,8 @@
       "markAllReplied": "Mark {count} as replied",
       "markAllRepliedConfirm": "Mark {count} chats as replied? Use this for chats you already answered on your phone. Messages are not changed.",
       "markedReplied": "{count} chats marked as replied.",
-      "markRepliedFailed": "Could not mark chats as replied."
+      "markRepliedFailed": "Could not mark chats as replied.",
+      "noTagsYet": "No tags yet. Add one from a contact (✏️ or + next to Tags)."
     },
     "messageThread": {
       "backToConversations": "Back to conversations",

@@ -352,7 +352,8 @@
       "markAllReplied": "{count}개 답장 완료로 표시",
       "markAllRepliedConfirm": "{count}개 대화를 답장 완료로 표시할까요? 휴대폰에서 이미 답장한 대화에 사용하세요. 메시지는 변경되지 않습니다.",
       "markedReplied": "{count}개 대화를 답장 완료로 표시했습니다.",
-      "markRepliedFailed": "답장 완료로 표시하지 못했습니다."
+      "markRepliedFailed": "답장 완료로 표시하지 못했습니다.",
+      "noTagsYet": "아직 태그가 없습니다. 연락처에서 추가하세요 (✏️ 또는 태그 옆 +)."
     },
     "messageThread": {
       "backToConversations": "대화 목록으로 돌아가기",

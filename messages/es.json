@@ -352,7 +352,8 @@
       "markAllReplied": "Marcar {count} como respondidos",
       "markAllRepliedConfirm": "¿Marcar {count} chats como respondidos? Úsalo para chats que ya respondiste desde tu teléfono. Los mensajes no cambian.",
       "markedReplied": "{count} chats marcados como respondidos.",
-      "markRepliedFailed": "No se pudieron marcar los chats como respondidos."
+      "markRepliedFailed": "No se pudieron marcar los chats como respondidos.",
+      "noTagsYet": "Aún no hay etiquetas. Añade una desde un contacto (✏️ o + junto a Etiquetas)."
     },
     "messageThread": {
       "backToConversations": "Volver a las conversaciones",

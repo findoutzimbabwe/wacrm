@@ -132,17 +132,16 @@ export function ConversationList({
 
   // Tag definitions for the filter picker — loaded once so labels/colours
   // stay stable regardless of which conversations happen to be loaded.
-  useEffect(() => {
-    const supabase = createClient();
-    let cancelled = false;
-    (async () => {
-      const { data } = await supabase.from("tags").select("*").order("name");
-      if (!cancelled && data) setTags(data as Tag[]);
-    })();
-    return () => {
-      cancelled = true;
-    };
+  const loadTags = useCallback(async () => {
+    const { data } = await createClient().from("tags").select("*").order("name");
+    if (data) setTags(data as Tag[]);
   }, []);
+  useEffect(() => {
+    // Also reload on resync, and whenever the Tags menu opens, so a tag
+    // created a moment ago in the contact panel shows up right away.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void loadTags();
+  }, [loadTags, resyncToken]);
 
   // Company options are derived from the loaded conversations — there's no
   // separate companies table, and only companies with a live conversation
@@ -295,8 +294,8 @@ export function ConversationList({
             </DropdownMenuContent>
           </DropdownMenu>
 
-          {tags.length > 0 && (
-            <DropdownMenu>
+          {(
+            <DropdownMenu onOpenChange={(open) => { if (open) void loadTags(); }}>
               <DropdownMenuTrigger
                 className={cn(
                   "inline-flex items-center justify-center h-7 gap-1 px-2 text-xs rounded-md hover:bg-muted",
@@ -317,6 +316,19 @@ export function ConversationList({
                 align="start"
                 className="max-h-64 w-56 border-border bg-popover"
               >
+                {tags.length === 0 && (
+                  <div className="px-2 py-1.5 text-xs text-muted-foreground">
+                    {t("noTagsYet")}
+                  </div>
+                )}
+                {selectedTagIds.length > 0 && (
+                  <DropdownMenuItem
+                    onClick={() => setSelectedTagIds([])}
+                    className="text-xs text-muted-foreground"
+                  >
+                    {t("clearAll")}
+                  </DropdownMenuItem>
+                )}
                 {tags.map((t) => (
                   <DropdownMenuCheckboxItem
                     key={t.id}
