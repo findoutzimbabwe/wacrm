@@ -10,6 +10,7 @@ import {
 import {
   Send,
   LayoutTemplate,
+  MessageCircle,
   Paperclip,
   Image as ImageIcon,
   Video,
@@ -112,6 +113,8 @@ interface MediaDraft {
 interface MessageComposerProps {
   conversationId: string;
   sessionExpired: boolean;
+  /** Customer's number, for the "Open in WhatsApp" shortcut once the 24h window has passed. */
+  customerPhone?: string | null;
   onSend: (text: string, replyToId?: string) => void;
   onSendMedia: (payload: SendMediaPayload) => void;
   onSendInteractive: (payload: InteractiveMessagePayload, replyToId?: string) => void;
@@ -134,6 +137,7 @@ const OPUS_ENCODER_PATH = "/opus/encoderWorker.min.js";
 export function MessageComposer({
   conversationId,
   sessionExpired,
+  customerPhone,
   onSend,
   onSendMedia,
   onSendInteractive,
@@ -564,19 +568,32 @@ export function MessageComposer({
         </div>
       )}
       {sessionExpired && (
-        <div className="mb-2 flex items-center justify-between rounded-lg bg-amber-500/10 px-3 py-2">
-          <p className="text-xs text-amber-400">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted px-3 py-2">
+          <p className="text-xs text-muted-foreground">
             {t("sessionExpiredHint")}
           </p>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-7 text-xs text-amber-400 hover:text-amber-300"
-            onClick={onOpenTemplates}
-          >
-            <LayoutTemplate className="mr-1 h-3 w-3" />
-            {t("templates")}
-          </Button>
+          <div className="flex items-center gap-1">
+            {customerPhone && (
+              <a
+                href={`https://wa.me/${customerPhone.replace(/\D/g, "")}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-7 items-center rounded-md px-2 text-xs font-medium text-primary hover:bg-background"
+              >
+                <MessageCircle className="mr-1 h-3 w-3" />
+                {t("openInWhatsApp")}
+              </a>
+            )}
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-7 text-xs text-primary"
+              onClick={onOpenTemplates}
+            >
+              <LayoutTemplate className="mr-1 h-3 w-3" />
+              {t("templates")}
+            </Button>
+          </div>
         </div>
       )}
 

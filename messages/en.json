@@ -397,17 +397,17 @@
       "markRepliedFailedOne": "Could not mark as replied."
     },
     "sessionTimer": {
-      "expired": "Expired",
+      "expired": "24h passed",
       "xhRemaining": "{hours}h remaining",
       "xmRemaining": "{minutes}m remaining",
       "noCustomerMessages": "No customer messages"
     },
     "composer": {
       "draftHint": "Tap the ✨ to draft a reply with AI — you can edit it before sending",
-      "sessionExpiredHint": "24-hour session expired. Use a template to re-engage.",
+      "sessionExpiredHint": "More than 24 hours since their last message, so WhatsApp only allows templates from the CRM. Reply from your WhatsApp Business app instead (no time limit) — it will show here too.",
       "templates": "Templates",
       "readOnlyPlaceholder": "Read-only — viewers can browse but not reply",
-      "sessionExpiredPlaceholder": "Session expired - use a template",
+      "sessionExpiredPlaceholder": "Reply from your phone, or send a template",
       "typeMessagePlaceholder": "Type a message... (Shift+Enter for new line)",
       "readOnlyTitle": "Read-only — your role can't send messages",
       "recording": "Recording… {current} / {max}",
@@ -445,7 +445,8 @@
         "document": "document",
         "audio": "audio"
       },
-      "uploadFailed": "Upload failed."
+      "uploadFailed": "Upload failed.",
+      "openInWhatsApp": "Open in WhatsApp"
     },
     "bubble": {
       "photo": "Photo",

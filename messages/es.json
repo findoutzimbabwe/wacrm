@@ -397,17 +397,17 @@
       "markRepliedFailedOne": "No se pudo marcar como respondido."
     },
     "sessionTimer": {
-      "expired": "Expirada",
+      "expired": "Pasaron 24 h",
       "xhRemaining": "{hours}h restantes",
       "xmRemaining": "{minutes}min restantes",
       "noCustomerMessages": "Sin mensajes del cliente"
     },
     "composer": {
       "draftHint": "Toca ✨ para redactar una respuesta con IA; puedes editarla antes de enviarla",
-      "sessionExpiredHint": "La sesión de 24 horas expiró. Usa una plantilla para retomar el contacto.",
+      "sessionExpiredHint": "Han pasado más de 24 horas desde su último mensaje, así que WhatsApp solo permite plantillas desde el CRM. Responde desde tu app WhatsApp Business (sin límite de tiempo); también aparecerá aquí.",
       "templates": "Plantillas",
       "readOnlyPlaceholder": "Solo lectura: los observadores pueden navegar, pero no responder",
-      "sessionExpiredPlaceholder": "Sesión expirada - usa una plantilla",
+      "sessionExpiredPlaceholder": "Responde desde tu teléfono o envía una plantilla",
       "typeMessagePlaceholder": "Escribe un mensaje... (Shift+Enter para nueva línea)",
       "readOnlyTitle": "Solo lectura: tu rol no puede enviar mensajes",
       "recording": "Grabando… {current} / {max}",
@@ -445,7 +445,8 @@
         "document": "documento",
         "audio": "audio"
       },
-      "uploadFailed": "Falló la carga."
+      "uploadFailed": "Falló la carga.",
+      "openInWhatsApp": "Abrir en WhatsApp"
     },
     "bubble": {
       "photo": "Foto",
