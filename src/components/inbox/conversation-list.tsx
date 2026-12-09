@@ -10,7 +10,7 @@ import {
 import { applyInboxFilter, isAwaitingReply, type InboxFilter } from "@/lib/inbox/inbox-filters";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import type { Conversation, ConversationStatus, Tag } from "@/types";
+import type { Conversation, Tag } from "@/types";
 import { Search, ChevronDown, X, CheckCheck, Loader2 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { useTranslations } from "next-intl";
@@ -38,12 +38,6 @@ interface ConversationListProps {
   resyncToken?: number;
   initialFilter?: InboxFilter;
 }
-
-const STATUS_COLORS: Record<ConversationStatus, string> = {
-  open: "bg-primary",
-  pending: "bg-amber-500",
-  closed: "bg-muted-foreground",
-};
 
 
 export function ConversationList({
@@ -543,13 +537,14 @@ function ConversationItem({
                 {conversation.unread_count}
               </span>
             )}
-            <span
-              className={cn(
-                "h-2 w-2 rounded-full",
-                STATUS_COLORS[conversation.status]
-              )}
-              title={conversation.status}
-            />
+            {/* Dot = the customer is waiting for a reply. It disappears
+                as soon as anyone answers (CRM, AI or the phone app). */}
+            {isAwaitingReply(conversation) && (
+              <span
+                className="h-2 w-2 rounded-full bg-primary"
+                title={t("filterWaiting")}
+              />
+            )}
           </div>
         </div>
       </div>
