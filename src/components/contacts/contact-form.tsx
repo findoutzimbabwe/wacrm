@@ -110,19 +110,20 @@ export function ContactForm({
   const [creatingTag, setCreatingTag] = useState(false);
   const TAG_COLORS = ['#22c55e', '#3b82f6', '#a855f7', '#ec4899', '#f97316', '#14b8a6', '#eab308'];
 
-  async function createTag(nameArg?: string, colorArg?: string) {
+  /** Creates (or reuses) a tag and selects it. Returns its id. */
+  async function createTag(nameArg?: string, colorArg?: string): Promise<string | null> {
     const name = (nameArg ?? newTagName).trim();
-    if (!name || !accountId) return;
+    if (!name || !accountId) return null;
     const existing = tags.find((tg) => tg.name.toLowerCase() === name.toLowerCase());
     if (existing) {
       if (!selectedTagIds.includes(existing.id)) toggleTag(existing.id);
       setNewTagName('');
-      return;
+      return existing.id;
     }
     setCreatingTag(true);
     try {
       const { data: auth } = await supabase.auth.getUser();
-      if (!auth.user) return;
+      if (!auth.user) return null;
       const { data, error } = await supabase
         .from('tags')
         .insert({
@@ -135,11 +136,12 @@ export function ContactForm({
         .single();
       if (error || !data) {
         toast.error(error?.message ?? t('createTagFailed'));
-        return;
+        return null;
       }
       setTags((prev) => [...prev, data as Tag].sort((a, b) => a.name.localeCompare(b.name)));
       setSelectedTagIds((prev) => [...prev, (data as Tag).id]);
       setNewTagName('');
+      return (data as Tag).id;
     } finally {
       setCreatingTag(false);
     }
@@ -165,6 +167,10 @@ export function ContactForm({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+
+    // A tag typed in the box but not yet added with "Add" is added now,
+    // so Save/Update never silently drops it.
+    const pendingTagId = newTagName.trim() ? await createTag() : null;
 
     if (!phone.trim()) {
       toast.error(t('phoneRequired'));
@@ -234,7 +240,9 @@ export function ContactForm({
       // Sync tags
       if (contactId) {
         const existingTagIds = new Set(contactTags.map((tag) => tag.tag_id));
-        const desiredTagIds = new Set(selectedTagIds);
+        const desiredTagIds = new Set(
+          pendingTagId ? [...selectedTagIds, pendingTagId] : selectedTagIds,
+        );
         const toRemove = [...existingTagIds].filter((id) => !desiredTagIds.has(id));
         const toAdd = [...desiredTagIds].filter((id) => !existingTagIds.has(id));
 
