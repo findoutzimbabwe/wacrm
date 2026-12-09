@@ -559,6 +559,23 @@ function ConversationItem({
             )}
           </div>
         </div>
+        {/* Labels, like in the WhatsApp Business app. */}
+        {contact?.tags && contact.tags.length > 0 && (
+          <div className="mt-1 flex flex-wrap gap-1">
+            {contact.tags.slice(0, 3).map((tag) => (
+              <span
+                key={tag.id}
+                className="max-w-28 truncate rounded-full px-1.5 py-px text-[10px] font-medium"
+                style={{ backgroundColor: `${tag.color}20`, color: tag.color }}
+              >
+                {tag.name}
+              </span>
+            ))}
+            {contact.tags.length > 3 && (
+              <span className="text-[10px] text-muted-foreground">+{contact.tags.length - 3}</span>
+            )}
+          </div>
+        )}
       </div>
     </button>
   );

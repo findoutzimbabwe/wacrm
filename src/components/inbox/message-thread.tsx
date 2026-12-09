@@ -1033,7 +1033,18 @@ export function MessageThread({
             {displayName.charAt(0).toUpperCase()}
           </div>
           <div className="min-w-0">
-            <h2 className="truncate text-sm font-semibold text-foreground">{displayName}</h2>
+            <div className="flex min-w-0 items-center gap-1.5">
+              <h2 className="truncate text-sm font-semibold text-foreground">{displayName}</h2>
+              {contact.tags?.slice(0, 2).map((tag) => (
+                <span
+                  key={tag.id}
+                  className="hidden max-w-32 shrink-0 truncate rounded-full px-1.5 py-px text-[10px] font-medium sm:inline"
+                  style={{ backgroundColor: `${tag.color}20`, color: tag.color }}
+                >
+                  {tag.name}
+                </span>
+              ))}
+            </div>
             <p className="truncate text-xs text-muted-foreground">
               {contactHandle(contact)}
             </p>

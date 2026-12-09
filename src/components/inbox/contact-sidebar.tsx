@@ -338,10 +338,18 @@ export function ContactSidebar({ contact, onContactUpdated }: ContactSidebarProp
         onSaved={async () => {
           const { data } = await createClient()
             .from("contacts")
-            .select("*")
+            .select("*, contact_tags(tags(*))")
             .eq("id", contact.id)
             .maybeSingle();
-          if (data) onContactUpdated?.(data as Contact);
+          if (data) {
+            const { contact_tags, ...rest } = data as Contact & {
+              contact_tags?: { tags: Tag | null }[];
+            };
+            onContactUpdated?.({
+              ...(rest as Contact),
+              tags: (contact_tags ?? []).map((ct) => ct.tags).filter((x): x is Tag => !!x),
+            });
+          }
           fetchContactData();
         }}
       />
