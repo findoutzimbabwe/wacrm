@@ -348,7 +348,11 @@
       "clearAll": "Limpiar todo",
       "noConversations": "No se encontraron conversaciones",
       "noMessagesYet": "Aún no hay mensajes",
-      "unknown": "Desconocido"
+      "unknown": "Desconocido",
+      "markAllReplied": "Marcar {count} como respondidos",
+      "markAllRepliedConfirm": "¿Marcar {count} chats como respondidos? Úsalo para chats que ya respondiste desde tu teléfono. Los mensajes no cambian.",
+      "markedReplied": "{count} chats marcados como respondidos.",
+      "markRepliedFailed": "No se pudieron marcar los chats como respondidos."
     },
     "messageThread": {
       "backToConversations": "Volver a las conversaciones",
@@ -386,7 +390,10 @@
       "assigneeNoLongerMember": "Ese compañero ya no es miembro de esta cuenta",
       "networkError": "error de red",
       "documentFallback": "Documento",
-      "you": "Tú"
+      "you": "Tú",
+      "markReplied": "Marcar como respondido (respondido en el teléfono)",
+      "markedRepliedOne": "Marcado como respondido.",
+      "markRepliedFailedOne": "No se pudo marcar como respondido."
     },
     "sessionTimer": {
       "expired": "Expirada",
@@ -518,7 +525,8 @@
       "deals": "Negocios",
       "noTags": "Sin etiquetas",
       "noDeals": "Sin negocios",
-      "addNotePlaceholder": "Agregar una nota..."
+      "addNotePlaceholder": "Agregar una nota...",
+      "editContact": "Editar contacto"
     },
     "aiBanner": {
       "pausedTitle": "El asistente de IA está en pausa aquí",
@@ -577,7 +585,9 @@
       "toastBulkDeleted": "{count} contactos eliminados",
       "filterByTag": "Filtrar por {name}",
       "removeTagFilter": "Quitar el filtro {name}",
-      "selectContact": "Seleccionar {name}"
+      "selectContact": "Seleccionar {name}",
+      "sectionAll": "Todos los contactos",
+      "sectionOwners": "Propietarios de BnB / Lodge"
     },
     "form": {
       "addTitle": "Agregar contacto",

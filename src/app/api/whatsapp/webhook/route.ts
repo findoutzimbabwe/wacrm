@@ -546,6 +546,8 @@ async function handleMessageEchoes(value: WhatsAppWebhookEntry['changes'][number
         updated_at: new Date().toISOString(),
         // The owner answered from the phone — let the human lead.
         ai_autoreply_disabled: true,
+        // Replying on the phone means the owner has read the chat.
+        unread_count: 0,
       })
       .eq('id', conversation.id)
     if (convErr) console.error('[webhook] echo conversation update failed:', convErr)

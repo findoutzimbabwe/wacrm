@@ -348,7 +348,11 @@
       "clearAll": "Clear all",
       "noConversations": "No conversations found",
       "noMessagesYet": "No messages yet",
-      "unknown": "Unknown"
+      "unknown": "Unknown",
+      "markAllReplied": "Mark {count} as replied",
+      "markAllRepliedConfirm": "Mark {count} chats as replied? Use this for chats you already answered on your phone. Messages are not changed.",
+      "markedReplied": "{count} chats marked as replied.",
+      "markRepliedFailed": "Could not mark chats as replied."
     },
     "messageThread": {
       "backToConversations": "Back to conversations",
@@ -386,7 +390,10 @@
       "assigneeNoLongerMember": "That teammate is no longer a member of this account",
       "networkError": "network error",
       "documentFallback": "Document",
-      "you": "You"
+      "you": "You",
+      "markReplied": "Mark as replied (answered on phone)",
+      "markedRepliedOne": "Marked as replied.",
+      "markRepliedFailedOne": "Could not mark as replied."
     },
     "sessionTimer": {
       "expired": "Expired",
@@ -518,7 +525,8 @@
       "deals": "Deals",
       "noTags": "No tags",
       "noDeals": "No deals",
-      "addNotePlaceholder": "Add a note..."
+      "addNotePlaceholder": "Add a note...",
+      "editContact": "Edit contact"
     },
     "aiBanner": {
       "pausedTitle": "AI assistant is paused here",
@@ -577,7 +585,9 @@
       "toastBulkDeleted": "{count} contacts deleted",
       "filterByTag": "Filter by {name}",
       "removeTagFilter": "Remove {name} filter",
-      "selectContact": "Select {name}"
+      "selectContact": "Select {name}",
+      "sectionAll": "All contacts",
+      "sectionOwners": "BnB / Lodge owners"
     },
     "form": {
       "addTitle": "Add Contact",

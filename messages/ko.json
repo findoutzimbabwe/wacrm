@@ -348,7 +348,11 @@
       "clearAll": "모두 지우기",
       "noConversations": "대화를 찾을 수 없습니다",
       "noMessagesYet": "아직 메시지가 없습니다",
-      "unknown": "알 수 없음"
+      "unknown": "알 수 없음",
+      "markAllReplied": "{count}개 답장 완료로 표시",
+      "markAllRepliedConfirm": "{count}개 대화를 답장 완료로 표시할까요? 휴대폰에서 이미 답장한 대화에 사용하세요. 메시지는 변경되지 않습니다.",
+      "markedReplied": "{count}개 대화를 답장 완료로 표시했습니다.",
+      "markRepliedFailed": "답장 완료로 표시하지 못했습니다."
     },
     "messageThread": {
       "backToConversations": "대화 목록으로 돌아가기",
@@ -386,7 +390,10 @@
       "assigneeNoLongerMember": "해당 팀원은 더 이상 이 계정의 멤버가 아닙니다",
       "networkError": "네트워크 오류",
       "documentFallback": "문서",
-      "you": "나"
+      "you": "나",
+      "markReplied": "답장 완료로 표시 (휴대폰에서 답장함)",
+      "markedRepliedOne": "답장 완료로 표시했습니다.",
+      "markRepliedFailedOne": "답장 완료로 표시하지 못했습니다."
     },
     "sessionTimer": {
       "expired": "만료됨",
@@ -518,7 +525,8 @@
       "deals": "딜",
       "noTags": "태그 없음",
       "noDeals": "딜 없음",
-      "addNotePlaceholder": "메모 추가..."
+      "addNotePlaceholder": "메모 추가...",
+      "editContact": "연락처 편집"
     },
     "aiBanner": {
       "pausedTitle": "이 대화에서 AI 어시스턴트가 일시 중지됨",
@@ -577,7 +585,9 @@
       "toastBulkDeleted": "연락처 {count}개가 삭제되었습니다",
       "filterByTag": "{name}(으)로 필터링",
       "removeTagFilter": "{name} 필터 제거",
-      "selectContact": "{name} 선택"
+      "selectContact": "{name} 선택",
+      "sectionAll": "전체 연락처",
+      "sectionOwners": "BnB / 롯지 소유자"
     },
     "form": {
       "addTitle": "연락처 추가",

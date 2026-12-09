@@ -4,6 +4,7 @@ import { useState, useEffect, useLayoutEffect, useCallback, useRef, useMemo } fr
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { DeleteChatButton } from "@/components/owner/delete-chat-button";
+import { isAwaitingReply } from "@/lib/inbox/inbox-filters";
 import { usePresence } from "@/hooks/use-presence";
 import { PresenceDot } from "@/components/presence/presence-dot";
 import { presenceLabel } from "@/lib/presence";
@@ -28,6 +29,7 @@ import {
   RefreshCw,
   PanelRightOpen,
   PanelRightClose,
+  CheckCheck,
 } from "lucide-react";
 import { format, isToday, isYesterday, differenceInHours } from "date-fns";
 import { useTranslations } from "next-intl";
@@ -1097,6 +1099,32 @@ export function MessageThread({
               <RefreshCw
                 className={cn("h-3.5 w-3.5", isRefreshing && "animate-spin")}
               />
+            </button>
+          )}
+
+          {/* Answered on the phone before echoes were mirrored? Clear it
+              from "Waiting for a reply" without sending anything. */}
+          {isAwaitingReply(conversation) && (
+            <button
+              type="button"
+              onClick={async () => {
+                const res = await fetch("/api/inbox/mark-handled", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ conversation_ids: [conversation.id] }),
+                });
+                if (res.ok) {
+                  toast.success(t("markedRepliedOne"));
+                  onRefresh?.();
+                } else {
+                  toast.error(t("markRepliedFailedOne"));
+                }
+              }}
+              aria-label={t("markReplied")}
+              title={t("markReplied")}
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            >
+              <CheckCheck className="h-3.5 w-3.5" />
             </button>
           )}
 

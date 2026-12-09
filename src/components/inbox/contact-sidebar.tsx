@@ -15,18 +15,23 @@ import {
   DollarSign,
   StickyNote,
   Plus,
+  Pencil,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { format } from "date-fns";
 import { useTranslations } from "next-intl";
 import { contactHandle } from "@/lib/whatsapp/wa-identity";
+import { ContactForm } from "@/components/contacts/contact-form";
+import type { ContactTag } from "@/types";
 
 interface ContactSidebarProps {
   contact: Contact | null;
+  /** Called with the fresh contact row after it was edited here. */
+  onContactUpdated?: (contact: Contact) => void;
 }
 
-export function ContactSidebar({ contact }: ContactSidebarProps) {
+export function ContactSidebar({ contact, onContactUpdated }: ContactSidebarProps) {
   const tSidebar = useTranslations("Inbox.sidebar");
   const tThread = useTranslations("Inbox.messageThread");
 
@@ -37,6 +42,7 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
   const [tags, setTags] = useState<(Tag & { contact_tag_id: string })[]>([]);
   const [newNote, setNewNote] = useState("");
   const [addingNote, setAddingNote] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
 
   const fetchContactData = useCallback(async () => {
     if (!contact) return;
@@ -151,8 +157,17 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
                 initials
               )}
             </div>
-            <h3 className="mt-3 text-sm font-semibold text-foreground">
+            <h3 className="mt-3 flex items-center gap-1 text-sm font-semibold text-foreground">
               {displayName}
+              <button
+                type="button"
+                onClick={() => setEditOpen(true)}
+                aria-label={tSidebar("editContact")}
+                title={tSidebar("editContact")}
+                className="inline-flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              >
+                <Pencil className="h-3.5 w-3.5" />
+              </button>
             </h3>
             {contact.company && (
               <p className="text-xs text-muted-foreground">{contact.company}</p>
@@ -304,6 +319,23 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
           </div>
         </div>
       </ScrollArea>
+      <ContactForm
+        open={editOpen}
+        onOpenChange={setEditOpen}
+        contact={contact}
+        contactTags={tags.map(
+          (tg) => ({ id: tg.contact_tag_id, contact_id: contact.id, tag_id: tg.id }) as ContactTag
+        )}
+        onSaved={async () => {
+          const { data } = await createClient()
+            .from("contacts")
+            .select("*")
+            .eq("id", contact.id)
+            .maybeSingle();
+          if (data) onContactUpdated?.(data as Contact);
+          fetchContactData();
+        }}
+      />
     </div>
   );
 }

@@ -49,7 +49,14 @@ import {
   SlidersHorizontal,
   Filter,
   X,
+  Home,
 } from 'lucide-react';
+import { useAuth } from '@/hooks/use-auth';
+import {
+  OWNER_TAG_NAME,
+  OWNER_TAG_COLOR,
+  findOwnerTag,
+} from '@/lib/contacts/owner-tag';
 import { ContactForm } from '@/components/contacts/contact-form';
 import { ContactDetailView } from '@/components/contacts/contact-detail-view';
 import { ImportModal } from '@/components/contacts/import-modal';
@@ -73,6 +80,7 @@ export default function ContactsPage() {
   const t = useTranslations('Contacts.page');
   const tGate = useTranslations('GatedButton');
   const supabase = createClient();
+  const { accountId } = useAuth();
   const canEdit = useCan('send-messages');
   const canEditSettings = useCan('edit-settings');
 
@@ -358,6 +366,38 @@ export default function ContactsPage() {
     setPage(0);
   }
 
+  // "BnB / Lodge owners" section: a one-click view of every contact
+  // tagged as a property owner. Creates the tag the first time.
+  const ownerTag = findOwnerTag(allTags);
+  const ownersView =
+    !!ownerTag && selectedTagIds.length === 1 && selectedTagIds[0] === ownerTag.id;
+
+  async function showOwners() {
+    let tagId = ownerTag?.id;
+    if (!tagId) {
+      const { data: auth } = await supabase.auth.getUser();
+      if (!auth.user || !accountId) return;
+      const { data, error } = await supabase
+        .from('tags')
+        .insert({
+          user_id: auth.user.id,
+          account_id: accountId,
+          name: OWNER_TAG_NAME,
+          color: OWNER_TAG_COLOR,
+        })
+        .select('*')
+        .single();
+      if (error || !data) {
+        toast.error(error?.message ?? 'Could not create the owner tag');
+        return;
+      }
+      tagId = (data as Tag).id;
+      setTagsMap((prev) => ({ ...prev, [tagId as string]: data as Tag }));
+    }
+    setSelectedTagIds([tagId as string]);
+    setPage(0);
+  }
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -399,6 +439,33 @@ export default function ContactsPage() {
             {t('addContactBtn')}
           </GatedButton>
         </div>
+      </div>
+
+      {/* Sections */}
+      <div className="inline-flex rounded-lg border border-border bg-card p-0.5 text-sm">
+        <button
+          type="button"
+          onClick={clearTagFilters}
+          className={
+            !ownersView
+              ? 'rounded-md bg-muted px-3 py-1.5 font-medium text-foreground'
+              : 'rounded-md px-3 py-1.5 text-muted-foreground hover:text-foreground'
+          }
+        >
+          {t('sectionAll')}
+        </button>
+        <button
+          type="button"
+          onClick={showOwners}
+          className={
+            ownersView
+              ? 'inline-flex items-center gap-1.5 rounded-md bg-muted px-3 py-1.5 font-medium text-foreground'
+              : 'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-muted-foreground hover:text-foreground'
+          }
+        >
+          <Home className="size-3.5" />
+          {t('sectionOwners')}
+        </button>
       </div>
 
       {/* Search + tag filter */}

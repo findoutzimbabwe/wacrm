@@ -7,10 +7,11 @@ import {
   matchesContactFilters,
   normalizeConversations,
 } from "@/lib/inbox/conversations";
-import { applyInboxFilter, type InboxFilter } from "@/lib/inbox/inbox-filters";
+import { applyInboxFilter, isAwaitingReply, type InboxFilter } from "@/lib/inbox/inbox-filters";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import type { Conversation, ConversationStatus, Tag } from "@/types";
-import { Search, ChevronDown, X } from "lucide-react";
+import { Search, ChevronDown, X, CheckCheck, Loader2 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
@@ -222,6 +223,40 @@ export function ConversationList({
 
   const activeFilter = FILTER_OPTIONS.find((o) => o.value === filter);
 
+  // Chats answered outside the CRM (on the WhatsApp Business app) still
+  // look "waiting" until a reply is recorded here. Let the team clear
+  // that backlog in one go.
+  const waitingCount = useMemo(
+    () => conversations.filter(isAwaitingReply).length,
+    [conversations]
+  );
+  const [markingAll, setMarkingAll] = useState(false);
+  const markAllReplied = useCallback(async () => {
+    if (waitingCount === 0) return;
+    if (!window.confirm(t("markAllRepliedConfirm", { count: waitingCount }))) return;
+    setMarkingAll(true);
+    try {
+      const res = await fetch("/api/inbox/mark-handled", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ all_waiting: true }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body?.error || "failed");
+      const stamp = new Date().toISOString();
+      onConversationsLoadedRef.current(
+        conversations.map((c) =>
+          isAwaitingReply(c) ? { ...c, last_reply_at: stamp, unread_count: 0 } : c
+        )
+      );
+      toast.success(t("markedReplied", { count: body?.updated ?? waitingCount }));
+    } catch {
+      toast.error(t("markRepliedFailed"));
+    } finally {
+      setMarkingAll(false);
+    }
+  }, [conversations, t, waitingCount]);
+
   return (
     // w-full on mobile so the list occupies the whole viewport when it's
     // the single pane showing; fixed 320px on desktop where it shares the
@@ -354,6 +389,22 @@ export function ConversationList({
             </DropdownMenu>
           )}
         </div>
+
+        {waitingCount > 0 && (
+          <button
+            type="button"
+            onClick={markAllReplied}
+            disabled={markingAll}
+            className="inline-flex h-7 w-full items-center justify-center gap-1.5 rounded-md border border-border text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-60"
+          >
+            {markingAll ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <CheckCheck className="h-3.5 w-3.5" />
+            )}
+            {t("markAllReplied", { count: waitingCount })}
+          </button>
+        )}
 
         {hasContactFilters && (
           <div className="flex flex-wrap items-center gap-1">
