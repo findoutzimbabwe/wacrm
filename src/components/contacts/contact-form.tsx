@@ -13,6 +13,7 @@ import {
   type ExistingContact,
 } from '@/lib/contacts/dedupe';
 import { parseInternationalPhone } from '@/lib/whatsapp/phone-utils';
+import { OWNER_TAG_NAME, OWNER_TAG_COLOR } from '@/lib/contacts/owner-tag';
 import {
   Dialog,
   DialogContent,
@@ -102,6 +103,45 @@ export function ContactForm({
       );
     } finally {
       setCheckingDup(false);
+    }
+  }
+
+  const [newTagName, setNewTagName] = useState('');
+  const [creatingTag, setCreatingTag] = useState(false);
+  const TAG_COLORS = ['#22c55e', '#3b82f6', '#a855f7', '#ec4899', '#f97316', '#14b8a6', '#eab308'];
+
+  async function createTag(nameArg?: string, colorArg?: string) {
+    const name = (nameArg ?? newTagName).trim();
+    if (!name || !accountId) return;
+    const existing = tags.find((tg) => tg.name.toLowerCase() === name.toLowerCase());
+    if (existing) {
+      if (!selectedTagIds.includes(existing.id)) toggleTag(existing.id);
+      setNewTagName('');
+      return;
+    }
+    setCreatingTag(true);
+    try {
+      const { data: auth } = await supabase.auth.getUser();
+      if (!auth.user) return;
+      const { data, error } = await supabase
+        .from('tags')
+        .insert({
+          user_id: auth.user.id,
+          account_id: accountId,
+          name,
+          color: colorArg ?? TAG_COLORS[tags.length % TAG_COLORS.length],
+        })
+        .select('*')
+        .single();
+      if (error || !data) {
+        toast.error(error?.message ?? t('createTagFailed'));
+        return;
+      }
+      setTags((prev) => [...prev, data as Tag].sort((a, b) => a.name.localeCompare(b.name)));
+      setSelectedTagIds((prev) => [...prev, (data as Tag).id]);
+      setNewTagName('');
+    } finally {
+      setCreatingTag(false);
     }
   }
 
@@ -343,11 +383,7 @@ export function ContactForm({
                 <Loader2 className="size-3 animate-spin" />
                 {t('loadingTags')}
               </div>
-            ) : tags.length === 0 ? (
-              <p className="text-xs text-muted-foreground">
-                {t('noTagsAvailable')}
-              </p>
-            ) : (
+            ) : tags.length === 0 ? null : (
               <div className="flex flex-wrap gap-1.5">
                 {tags.map((tag) => {
                   const selected = selectedTagIds.includes(tag.id);
@@ -372,6 +408,41 @@ export function ContactForm({
                   );
                 })}
               </div>
+            )}
+            {/* Create a tag right here — no trip to Settings needed. */}
+            <div className="flex gap-2">
+              <Input
+                value={newTagName}
+                onChange={(e) => setNewTagName(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    void createTag();
+                  }
+                }}
+                placeholder={t('newTagPlaceholder')}
+                className="h-8 bg-muted border-border text-sm text-foreground"
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => void createTag()}
+                disabled={!newTagName.trim() || creatingTag}
+                className="border-border text-muted-foreground hover:bg-muted"
+              >
+                {creatingTag ? <Loader2 className="size-3 animate-spin" /> : '+'}
+                {t('addTag')}
+              </Button>
+            </div>
+            {!tags.some((tg) => tg.name.toLowerCase() === OWNER_TAG_NAME.toLowerCase()) && (
+              <button
+                type="button"
+                onClick={() => void createTag(OWNER_TAG_NAME, OWNER_TAG_COLOR)}
+                className="text-xs text-primary hover:underline"
+              >
+                + {OWNER_TAG_NAME}
+              </button>
             )}
           </div>
 

@@ -207,6 +207,15 @@ export function ContactSidebar({ contact, onContactUpdated }: ContactSidebarProp
             <div className="flex items-center gap-2 px-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">
               <TagIcon className="h-3 w-3" />
               {tSidebar("tags")}
+              <button
+                type="button"
+                onClick={() => setEditOpen(true)}
+                aria-label={tSidebar("editContact")}
+                title={tSidebar("editContact")}
+                className="ml-auto inline-flex h-5 w-5 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"
+              >
+                <Plus className="h-3 w-3" />
+              </button>
             </div>
             <div className="mt-2 flex flex-wrap gap-1">
               {tags.length === 0 ? (
