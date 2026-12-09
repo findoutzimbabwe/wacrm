@@ -627,7 +627,16 @@
       "notLinkedToAccount": "Seu perfil não está vinculado a uma conta.",
       "newTagPlaceholder": "Nova etiqueta, ex.: VIP ou Harare",
       "addTag": "Adicionar",
-      "createTagFailed": "Não foi possível criar a etiqueta"
+      "createTagFailed": "Não foi possível criar a etiqueta",
+      "manageTags": "Editar etiquetas",
+      "doneManagingTags": "Concluído",
+      "renameTag": "Renomear etiqueta",
+      "deleteTag": "Excluir etiqueta",
+      "saveTag": "Salvar",
+      "tagRenamed": "Etiqueta renomeada",
+      "tagDeleted": "Etiqueta excluída",
+      "tagUpdateFailed": "Não foi possível atualizar a etiqueta",
+      "deleteTagConfirm": "Excluir a etiqueta \"{name}\"? Ela será removida de todos os contatos. Contatos e conversas não são excluídos."
     },
     "detailView": {
       "tabs": {

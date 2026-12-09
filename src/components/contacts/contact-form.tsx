@@ -26,7 +26,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, AlertTriangle } from 'lucide-react';
+import { Loader2, AlertTriangle, Pencil, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 interface ContactFormProps {
@@ -109,6 +109,40 @@ export function ContactForm({
   const [newTagName, setNewTagName] = useState('');
   const [creatingTag, setCreatingTag] = useState(false);
   const TAG_COLORS = ['#22c55e', '#3b82f6', '#a855f7', '#ec4899', '#f97316', '#14b8a6', '#eab308'];
+
+  const [managingTags, setManagingTags] = useState(false);
+  const [editingTagId, setEditingTagId] = useState<string | null>(null);
+  const [editingTagName, setEditingTagName] = useState('');
+
+  async function renameTag(tag: Tag) {
+    const name = editingTagName.trim();
+    if (!name || name === tag.name) {
+      setEditingTagId(null);
+      return;
+    }
+    const { error } = await supabase.from('tags').update({ name }).eq('id', tag.id);
+    if (error) {
+      toast.error(error.message || t('tagUpdateFailed'));
+      return;
+    }
+    setTags((prev) =>
+      prev.map((tg) => (tg.id === tag.id ? { ...tg, name } : tg)).sort((a, b) => a.name.localeCompare(b.name)),
+    );
+    setEditingTagId(null);
+    toast.success(t('tagRenamed'));
+  }
+
+  async function removeTagEverywhere(tag: Tag) {
+    if (!window.confirm(t('deleteTagConfirm', { name: tag.name }))) return;
+    const { error } = await supabase.from('tags').delete().eq('id', tag.id);
+    if (error) {
+      toast.error(error.message || t('tagUpdateFailed'));
+      return;
+    }
+    setTags((prev) => prev.filter((tg) => tg.id !== tag.id));
+    setSelectedTagIds((prev) => prev.filter((id) => id !== tag.id));
+    toast.success(t('tagDeleted'));
+  }
 
   /** Creates (or reuses) a tag and selects it. Returns its id. */
   async function createTag(nameArg?: string, colorArg?: string): Promise<string | null> {
@@ -385,7 +419,21 @@ export function ContactForm({
           </div>
 
           <div className="space-y-2">
-            <Label className="text-muted-foreground">{t('tagsLabel')}</Label>
+            <div className="flex items-center justify-between">
+              <Label className="text-muted-foreground">{t('tagsLabel')}</Label>
+              {tags.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setManagingTags((v) => !v);
+                    setEditingTagId(null);
+                  }}
+                  className="text-xs text-primary hover:underline"
+                >
+                  {managingTags ? t('doneManagingTags') : t('manageTags')}
+                </button>
+              )}
+            </div>
             {loadingTags ? (
               <div className="flex items-center gap-2 text-muted-foreground text-sm">
                 <Loader2 className="size-3 animate-spin" />
@@ -395,6 +443,64 @@ export function ContactForm({
               <div className="flex flex-wrap gap-1.5">
                 {tags.map((tag) => {
                   const selected = selectedTagIds.includes(tag.id);
+                  if (managingTags) {
+                    if (editingTagId === tag.id) {
+                      return (
+                        <span key={tag.id} className="inline-flex items-center gap-1">
+                          <Input
+                            autoFocus
+                            value={editingTagName}
+                            onChange={(e) => setEditingTagName(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault();
+                                void renameTag(tag);
+                              }
+                              if (e.key === 'Escape') setEditingTagId(null);
+                            }}
+                            className="h-7 w-36 bg-muted border-border text-xs"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => void renameTag(tag)}
+                            className="text-xs text-primary hover:underline"
+                          >
+                            {t('saveTag')}
+                          </button>
+                        </span>
+                      );
+                    }
+                    return (
+                      <span
+                        key={tag.id}
+                        className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium"
+                        style={{ backgroundColor: tag.color + '20', color: tag.color }}
+                      >
+                        {tag.name}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingTagId(tag.id);
+                            setEditingTagName(tag.name);
+                          }}
+                          aria-label={t('renameTag')}
+                          title={t('renameTag')}
+                          className="opacity-70 hover:opacity-100"
+                        >
+                          <Pencil className="size-3" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => void removeTagEverywhere(tag)}
+                          aria-label={t('deleteTag')}
+                          title={t('deleteTag')}
+                          className="opacity-70 hover:opacity-100"
+                        >
+                          <Trash2 className="size-3" />
+                        </button>
+                      </span>
+                    );
+                  }
                   return (
                     <button
                       key={tag.id}

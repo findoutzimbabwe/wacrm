@@ -627,7 +627,16 @@
       "notLinkedToAccount": "프로필이 계정에 연결되어 있지 않습니다.",
       "newTagPlaceholder": "새 태그 (예: VIP, Harare)",
       "addTag": "추가",
-      "createTagFailed": "태그를 만들지 못했습니다"
+      "createTagFailed": "태그를 만들지 못했습니다",
+      "manageTags": "태그 편집",
+      "doneManagingTags": "완료",
+      "renameTag": "태그 이름 변경",
+      "deleteTag": "태그 삭제",
+      "saveTag": "저장",
+      "tagRenamed": "태그 이름을 변경했습니다",
+      "tagDeleted": "태그를 삭제했습니다",
+      "tagUpdateFailed": "태그를 업데이트하지 못했습니다",
+      "deleteTagConfirm": "\"{name}\" 태그를 삭제할까요? 모든 연락처에서 제거됩니다. 연락처와 대화는 삭제되지 않습니다."
     },
     "detailView": {
       "tabs": {

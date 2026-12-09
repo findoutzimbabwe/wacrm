@@ -627,7 +627,16 @@
       "notLinkedToAccount": "Your profile is not linked to an account.",
       "newTagPlaceholder": "New tag, e.g. VIP or Harare",
       "addTag": "Add",
-      "createTagFailed": "Could not create the tag"
+      "createTagFailed": "Could not create the tag",
+      "manageTags": "Edit tags",
+      "doneManagingTags": "Done",
+      "renameTag": "Rename tag",
+      "deleteTag": "Delete tag",
+      "saveTag": "Save",
+      "tagRenamed": "Tag renamed",
+      "tagDeleted": "Tag deleted",
+      "tagUpdateFailed": "Could not update the tag",
+      "deleteTagConfirm": "Delete the tag \"{name}\"? It will be removed from every contact. Contacts and chats are not deleted."
     },
     "detailView": {
       "tabs": {
