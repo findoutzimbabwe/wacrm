@@ -154,6 +154,19 @@ export interface DashboardOverview {
   pipeline: OverviewPipeline
   campaigns: OverviewCampaigns
   setup: OverviewSetup
+  /** People who messaged (migration 061). Null when unavailable. */
+  people?: OverviewPeople | null
+}
+
+export interface OverviewPeople {
+  /** Distinct contacts who sent at least one message in the period. */
+  total: number
+  /** Of those, how many messaged for the first time ever. */
+  new: number
+  /** Distinct people per series bucket, keyed like SeriesPoint.t. */
+  byBucket: Record<string, number>
+  /** Distinct people per hour of day ("0".."23"). */
+  byHour: Record<string, number>
 }
 
 export function isOverviewRange(value: number): value is OverviewRange {
@@ -178,9 +191,20 @@ export async function loadOverview(
   days: OverviewRange,
   timeZone: string,
 ): Promise<DashboardOverview> {
-  const { data, error } = await db.rpc('dashboard_overview', { p_days: days, p_tz: timeZone })
-  if (error) throw error
-  return data as DashboardOverview
+  const [overview, people] = await Promise.all([
+    db.rpc('dashboard_overview', { p_days: days, p_tz: timeZone }),
+    // Optional extra: if migration 061 isn't applied yet the card simply
+    // hides the people figures instead of breaking the dashboard.
+    Promise.resolve(db.rpc('dashboard_people', { p_days: days, p_tz: timeZone })).catch(() => ({
+      data: null,
+      error: true,
+    })),
+  ])
+  if (overview.error) throw overview.error
+  return {
+    ...(overview.data as DashboardOverview),
+    people: people.error ? null : ((people.data as OverviewPeople | null) ?? null),
+  }
 }
 
 export type Trend = 'up' | 'down' | 'flat'

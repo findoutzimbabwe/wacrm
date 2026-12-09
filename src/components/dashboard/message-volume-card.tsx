@@ -61,6 +61,12 @@ export function MessageVolumeCard({ data }: { data: DashboardOverview | null }) 
     [averageLabel]: Math.round((count / days) * 10) / 10,
   }))
 
+  const people = data?.people ?? null
+  const hourWithPeople = (hour: number) =>
+    people
+      ? t('busiestWithPeople', { when: hourLabel(hour), count: people.byHour[String(hour)] ?? 0 })
+      : hourLabel(hour)
+
   const busiestLabel = busiest
     ? byHour
       ? hourLabel(bucketDate(busiest.t).getHours())
@@ -101,17 +107,36 @@ export function MessageVolumeCard({ data }: { data: DashboardOverview | null }) 
                     label={byHour ? t('perHour') : t('perDay')}
                     value={format.number(totalIn / Math.max(1, series.length), { maximumFractionDigits: 0 })}
                   />
-                  <Stat label={byHour ? t('busiestHour') : t('busiestDay')} value={busiestLabel} />
+                  {people && (
+                    <Stat
+                      label={t('peopleMessaged')}
+                      value={t('peopleValue', {
+                        total: format.number(people.total),
+                        new: format.number(people.new),
+                      })}
+                    />
+                  )}
+                  <Stat
+                    label={byHour ? t('busiestHour') : t('busiestDay')}
+                    value={
+                      busiest && people
+                        ? t('busiestWithPeople', {
+                            when: busiestLabel,
+                            count: people.byBucket[busiest.t] ?? 0,
+                          })
+                        : busiestLabel
+                    }
+                  />
                 </>
               ) : (
                 <>
                   <Stat
                     label={t('peakHour')}
-                    value={peakHours[0] != null ? hourLabel(peakHours[0]) : t('none')}
+                    value={peakHours[0] != null ? hourWithPeople(peakHours[0]) : t('none')}
                   />
                   <Stat
                     label={t('secondPeak')}
-                    value={peakHours[1] != null ? hourLabel(peakHours[1]) : t('none')}
+                    value={peakHours[1] != null ? hourWithPeople(peakHours[1]) : t('none')}
                   />
                 </>
               )}

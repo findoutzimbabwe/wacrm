@@ -216,7 +216,10 @@
         "secondPeak": "Segunda mais movimentada",
         "none": "—",
         "empty": "Nenhuma mensagem neste período",
-        "emptyHint": "As mensagens aparecem aqui quando os clientes escrevem para você."
+        "emptyHint": "As mensagens aparecem aqui quando os clientes escrevem para você.",
+        "peopleMessaged": "Pessoas que escreveram",
+        "peopleValue": "{total} ({new} novas)",
+        "busiestWithPeople": "{when} · {count, plural, =1 {1 pessoa} other {# pessoas}}"
       },
       "queue": {
         "title": "Fila de respostas",

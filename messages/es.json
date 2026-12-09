@@ -216,7 +216,10 @@
         "secondPeak": "Segunda hora con más mensajes",
         "none": "—",
         "empty": "No hay mensajes en este periodo",
-        "emptyHint": "Los mensajes aparecen aquí cuando los clientes te escriben."
+        "emptyHint": "Los mensajes aparecen aquí cuando los clientes te escriben.",
+        "peopleMessaged": "Personas que escribieron",
+        "peopleValue": "{total} ({new} nuevas)",
+        "busiestWithPeople": "{when} · {count, plural, =1 {1 persona} other {# personas}}"
       },
       "queue": {
         "title": "Cola de respuestas",

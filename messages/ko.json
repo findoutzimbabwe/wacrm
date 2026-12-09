@@ -216,7 +216,10 @@
         "secondPeak": "두 번째로 바쁜 시간",
         "none": "—",
         "empty": "이 기간에 메시지가 없습니다",
-        "emptyHint": "고객이 메시지를 보내면 여기에 표시됩니다."
+        "emptyHint": "고객이 메시지를 보내면 여기에 표시됩니다.",
+        "peopleMessaged": "메시지를 보낸 사람",
+        "peopleValue": "{total}명 (신규 {new}명)",
+        "busiestWithPeople": "{when} · {count}명"
       },
       "queue": {
         "title": "답장 대기열",

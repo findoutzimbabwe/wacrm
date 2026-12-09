@@ -147,10 +147,27 @@ describe('setup', () => {
 
 describe('loadOverview', () => {
   it('calls the RPC with the range and time zone', async () => {
-    const rpc = vi.fn().mockResolvedValue({ data: { days: 30 }, error: null })
+    const people = { total: 3, new: 1, byBucket: {}, byHour: {} }
+    const rpc = vi.fn((name: string) =>
+      Promise.resolve(
+        name === 'dashboard_people' ? { data: people, error: null } : { data: { days: 30 }, error: null },
+      ),
+    )
     const result = await loadOverview({ rpc } as never, 30, 'Europe/Vilnius')
     expect(rpc).toHaveBeenCalledWith('dashboard_overview', { p_days: 30, p_tz: 'Europe/Vilnius' })
-    expect(result).toEqual({ days: 30 })
+    expect(rpc).toHaveBeenCalledWith('dashboard_people', { p_days: 30, p_tz: 'Europe/Vilnius' })
+    expect(result).toEqual({ days: 30, people })
+  })
+
+  it('still loads when the people RPC is missing (migration 061 not applied)', async () => {
+    const rpc = vi.fn((name: string) =>
+      Promise.resolve(
+        name === 'dashboard_people'
+          ? { data: null, error: { message: 'function not found' } }
+          : { data: { days: 7 }, error: null },
+      ),
+    )
+    expect(await loadOverview({ rpc } as never, 7, 'UTC')).toEqual({ days: 7, people: null })
   })
 
   it('throws the RPC error', async () => {

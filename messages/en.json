@@ -216,7 +216,10 @@
         "secondPeak": "Second busiest",
         "none": "—",
         "empty": "No messages in this period",
-        "emptyHint": "Messages show up here as customers write to you."
+        "emptyHint": "Messages show up here as customers write to you.",
+        "peopleMessaged": "People who messaged",
+        "peopleValue": "{total} ({new} new)",
+        "busiestWithPeople": "{when} · {count, plural, =1 {1 person} other {# people}}"
       },
       "queue": {
         "title": "Reply queue",
